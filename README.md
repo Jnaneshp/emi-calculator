@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Loan EMI Calculator
 
-## Getting Started
+A small loan EMI calculator built with React (Next.js, TypeScript). You enter the loan amount, interest rate and tenure, and it shows the monthly EMI, total interest and total amount payable.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # unit tests
+npm run build   # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it works
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+EMI formula:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
+```
 
-## Learn More
+- `P` = loan amount
+- `r` = monthly rate = yearly rate / 12 / 100
+- `n` = tenure in months
 
-To learn more about Next.js, take a look at the following resources:
+Total payable is `EMI * n` and total interest is `total payable - P`. If the rate is 0 the formula divides by zero, so that case is handled separately as `P / n`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Validation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Amount: required, more than 0, up to ₹10 crore
+- Rate: required, 0 to 40 % per year
+- Tenure: required, whole number, at least 1, max 50 years (can be given in years or months)
 
-## Deploy on Vercel
+Errors show under the field after you leave it, and the result only appears when all three inputs are valid.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/lib/emi.ts` – the calculation, validation and ₹ formatting (no React in here)
+- `src/lib/emi.test.ts` – tests for the above (Vitest)
+- `src/components/EmiCalculator.tsx` – the component
+
+## Notes
+
+I kept the maths in a plain function away from the component so it is easy to test. Amounts are shown rounded to the nearest rupee, but the calculation itself uses the unrounded values. I checked it against a known case: ₹10,00,000 at 10 % for 5 years gives an EMI of about ₹21,247.
+
+Things I would add with more time: a month-by-month repayment table, and a chart for principal vs interest.
