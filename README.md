@@ -42,5 +42,3 @@ Errors show under the field after you leave it, and the result only appears when
 ## Notes
 
 I kept the maths in a plain function away from the component so it is easy to test. Amounts are shown rounded to the nearest rupee, but the calculation itself uses the unrounded values. I checked it against a known case: ₹10,00,000 at 10 % for 5 years gives an EMI of about ₹21,247.
-
-Things I would add with more time: a month-by-month repayment table, and a chart for principal vs interest.
